@@ -1,0 +1,78 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Jobalo">
+<title>Dunia Hewan Jobalo</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+body{margin:0;min-height:100vh;background:#cfeeff;color:#47306b;font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",sans-serif;font-weight:800;text-align:center;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px);touch-action:manipulation}
+h1{font-size:clamp(32px,6vw,58px);margin:8px}p{font-size:28px;margin:6px}
+button{font:inherit;color:inherit;border:0;border-radius:32px;background:#fff;box-shadow:0 7px 0 #47306b33;padding:14px 22px;font-size:26px;min-height:80px}
+button:active{transform:translateY(5px);box-shadow:none}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;max-width:1100px;margin:16px auto}
+@media(orientation:landscape){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{min-height:170px}.card b,.opt{font-size:clamp(70px,11vw,120px);display:block;line-height:1.15}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:14px}
+.big{font-size:min(38vh,50vw);line-height:1.2;background:#fff;border-radius:50%;width:min(48vh,75vw);height:min(48vh,75vw);margin:auto;display:flex;align-items:center;justify-content:center}
+.opt{min-width:28%;min-height:180px;padding:16px;display:flex;align-items:center;justify-content:center;flex:1;max-width:300px}
+.opt small{font-size:.5em}svg{width:1em;height:1em}
+.shadow{filter:brightness(0);opacity:.6}
+.go{animation:go .8s}@keyframes go{25%{transform:rotate(-12deg) scale(1.12)}50%{transform:rotate(12deg) translateY(-24px)}75%{transform:rotate(-6deg)}}
+.star{position:fixed;font-size:60px;pointer-events:none;animation:s 1.6s forwards}@keyframes s{to{transform:translateY(-200px) rotate(200deg);opacity:0}}
+input{width:min(420px,80vw);height:50px}
+#top{display:flex;justify-content:space-between}
+</style></head><body><main id="app"></main><script>
+const $=id=>document.getElementById(id),app=$('app');
+let S={on:true,vol:1,stars:0};try{Object.assign(S,JSON.parse(localStorage.jobalo))}catch(e){}
+const save=()=>{try{localStorage.jobalo=JSON.stringify(S)}catch(e){}};
+const star='<svg viewBox="0 0 100 100"><path fill="#ff8a5b" stroke="#c9512f" stroke-width="3" d="M50 6l13 29 31 4-23 22 6 32-27-16-27 16 6-32L6 39l31-4z"/><circle cx="42" cy="50" r="4"/><circle cx="58" cy="50" r="4"/></svg>';
+const kura='<svg viewBox="0 0 100 100"><circle cx="84" cy="55" r="13" fill="#8ccf6a"/><circle cx="88" cy="51" r="3"/><path fill="#8ccf6a" d="M18 62h14v22H18zM58 62h14v22H58z"/><path fill="#a8753f" d="M8 68C8 14 80 14 80 68z"/><path fill="none" stroke="#6b4522" stroke-width="4" d="M26 68l8-24h20l10 24M34 44l-10-12M54 44l12-12"/></svg>';
+/* kategori: ikon, nama, suara */
+const D={
+ternak:"🐄,Sapi,Moo… moo…;🐐,Kambing,Mbeek… mbeek…;🐔,Ayam,Petok… petok…;🦆,Bebek,Kwek… kwek…;🐎,Kuda,Hiii… hiii…;🐃,Kerbau,Uuung… uuung…;🐑,Domba,Mbee… mbee…;🦢,Angsa,Ngok… ngok…;🐖,Babi,Ngrok… ngrok…",
+liar:"🦁,Singa,Aum… aum…;🐅,Harimau,Grrr… aum…;🐘,Gajah,Preeet… preeet…;🦒,Jerapah,Mmm… mmm…;🦓,Zebra,Hii hok… hii hok…;🐒,Monyet,Uu aa… uu aa…;🐻,Beruang,Grooo… grooo…;🦏,Badak,Hmpf… hmpf…;🦌,Rusa,Ngiik… ngiik…",
+air:"🐟,Ikan,Blup… blup…;🐳,Paus,Wuuung… wuuung…;🐬,Lumba-lumba,Klik klik… iii…;🦈,Hiu,Wuss… wuss…;🐙,Gurita,Blub… blub…;🦀,Kepiting,Klik… klak…;🐢,Penyu,Sret… sret…;⭐S,Bintang laut,Plup… plup…;🐸,Katak,Kwok… kwok…",
+terbang:"🐦,Burung,Cit cit… cuit…;🦅,Elang,Kiiik… kiiik…;🦋,Kupu-kupu,Kepak… kepak…;🐝,Lebah,Bzzz… bzzz…;🦉,Burung hantu,Huu… huu…;🕊️,Merpati,Kurr… kurr…",
+kecil:"🐜,Semut,Tik tik tik…;🐈,Kucing,Meong… meong…;🐕,Anjing,Guk… guk…;🐇,Kelinci,Nyam nyam…;K,Kura-kura,Pelan… pelan…;🐌,Siput,Sluurp… sluurp…;🐛,Ulat,Kres… kres…"};
+const A=[];for(const k in D)for(const x of D[k].split(';')){let[e,n,s]=x.split(',');if(e=='K')e=kura;if(e=='⭐S')e=star;A.push({k,e,n,s})}
+const by=n=>A.find(a=>a.n==n);
+let ac,T;
+function say(t){if(!S.on||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='id-ID';const v=speechSynthesis.getVoices().find(v=>/^id/i.test(v.lang));if(v)u.voice=v;u.rate=.82;u.pitch=1.2;u.volume=S.vol;speechSynthesis.speak(u)}
+function tone(f,d=.15,at=0){if(!S.on||!S.vol)return;ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.frequency.value=f;g.gain.setValueAtTime(.2*S.vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+function clap(){if(!S.on||!S.vol)return;tone(660);tone(990,.3,.15);const b=ac.createBuffer(1,ac.sampleRate*1.5,ac.sampleRate),d=b.getChannelData(0);for(let c=0;c<45;c++){let s=Math.random()*(d.length-900)|0;for(let i=0;i<800;i++)d[s+i]+=(Math.random()*2-1)*Math.exp(-i/130)*.35}const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;g.gain.value=S.vol;n.connect(g).connect(ac.destination);n.start()}
+const btn=(t,f,c='')=>{const b=document.createElement('button');b.innerHTML=t;b.className=c;b.onclick=()=>{tone(520,.1);f(b)};return b};
+function page(title,back=home){clearTimeout(T);window.speechSynthesis&&speechSynthesis.cancel();app.innerHTML='';if(back){const d=document.createElement('div');d.id='top';d.append(btn('🏠 Menu',home),back!=home?btn('⬅️ Kembali',back):'');app.append(d)}app.insertAdjacentHTML('beforeend',`<h1>${title}</h1>`)}
+const box=(c,h='')=>{const d=document.createElement('div');d.className=c;d.innerHTML=h;app.append(d);return d};
+function home(){page('Halo, Jobalo! 🥰',null);box('','<p>Yuk, bermain dan mengenal hewan!</p>');const g=box('grid');
+[['🐶','Kenali Hewan',()=>know(A,0)],['🐮','Hewan Ternak','ternak'],['🦁','Hewan Liar','liar'],['🐠','Hewan Air','air'],['🐦','Hewan yang Bisa Terbang','terbang'],['🐛','Hewan Kecil','kecil'],['🎮','Ayo Bermain',games],['⭐','Koleksi Bintang Jobalo',stars]].forEach(([e,n,f])=>g.append(btn(`<b>${e}</b>${n}`,()=>{say(n);typeof f=='string'?know(A.filter(a=>a.k==f),0):f==games||f==stars?f():f()},'card')));
+let h;const p=btn('⚙️ Orang tua (tahan 2 detik)',()=>{});p.onpointerdown=()=>h=setTimeout(settings,2000);p.onpointerup=p.onpointerleave=p.onpointercancel=()=>clearTimeout(h);box('row').append(p)}
+function know(L,i){const a=L[i];page(a.n.toUpperCase());const pic=box('big',a.e);
+const anim=()=>{pic.classList.remove('go');pic.offsetWidth;pic.classList.add('go')};
+const name=()=>say('Ini '+a.n+'.'),sound=()=>{anim();say(a.s)},all=()=>{anim();say(`Ini ${a.n}. ${a.s} Wah, ini ${a.n}! Jobalo hebat!`)};
+pic.onclick=all;const r=box('row');r.append(btn('🗣️ Nama',name),btn('🔊 Suara',sound),btn('🔁 Ulangi',all));
+const n=box('row');n.append(btn('◀ Sebelumnya',()=>know(L,(i+L.length-1)%L.length)),btn('Berikutnya ▶',()=>know(L,(i+1)%L.length)));all()}
+function games(){page('Ayo Bermain');const g=box('grid');[['❓','Tebak Hewan',g1],['👂','Suara Siapa?',g2],['🧩','Pasangkan',g3],['🏡','Rumah Hewan',g4],['🐣','Siapa Anaknya?',g5]].forEach(([e,n,f])=>g.append(btn(`<b>${e}</b>${n}`,f,'card')))}
+const mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const three=(L=A)=>mix(L).slice(0,3);
+const praise=['Jobalo hebat!','Kamu pintar, Jobalo!','Wah, Jobalo berhasil!','Semangat terus, Jobalo!','Kamu berhasil, Jobalo! Pintar sekali!'];
+function quiz(q,show,opts,right,again,cls=''){page(q,games);if(show){const p=box('big '+cls,show);p.onclick=()=>say(q)}const r=box('row');let done=false;
+opts.forEach(o=>r.append(btn(o.h,b=>{if(done)return;b.classList.add('go');setTimeout(()=>b.classList.remove('go'),800);
+if(o.v!==right){say('Coba lagi, Jobalo!');return}done=true;S.stars++;save();clap();const t=mix(praise)[0];say(t);box('',`<p>${t}</p>`);
+for(let i=0;i<10;i++){const s=document.createElement('div');s.className='star';s.textContent='✨⭐'[i%3?1:0];s.style.cssText=`left:${Math.random()*90}vw;top:${40+Math.random()*50}vh`;document.body.append(s);setTimeout(()=>s.remove(),1700)}
+box('row').append(btn('Main lagi ▶',again))},'opt')));
+box('row').append(btn('🔊 Dengar lagi',()=>say(q)));say(q)}
+const O=L=>L.map(a=>({h:a.e,v:a.n}));
+function g1(){const o=three(),a=mix(o)[0];quiz('Jobalo, ini hewan apa?',a.e,O(o),a.n,g1)}
+function g2(){const P=['Sapi','Kambing','Ayam','Bebek','Singa','Lebah','Burung hantu','Kucing','Anjing','Katak'].map(by),o=three(P),a=mix(o)[0];quiz(`Siapa yang berbunyi ${a.s.replace(/…/g,'')}?`,'👂',O(o),a.n,g2)}
+function g3(){const o=three(A.filter(a=>a.e.length<5)),a=mix(o)[0];quiz('Cari yang sama, Jobalo!',`<span class="shadow">${a.e}</span>`,O(o),a.n,g3)}
+function g4(){const H={air:['💧','air'],sarang:['🪹','sarang'],kandang:['🛖','kandang'],padang:['🌾','padang rumput']};const[n,h]=mix([['Ikan','air'],['Burung','sarang'],['Ayam','kandang'],['Singa','padang']])[0];
+const o=mix([h,...mix(Object.keys(H).filter(k=>k!=h)).slice(0,2)]);quiz(`Di mana rumah ${n}?`,by(n).e,o.map(k=>({h:`<span>${H[k][0]}<br><small style="font-size:28px">${H[k][1]}</small></span>`,v:k})),h,g4)}
+function g5(){const B=[['🐄','anak sapi','Sapi','🐮'],['🐔','anak ayam','Ayam','🐥'],['🐈','anak kucing','Kucing','🐱'],['🦆','anak bebek','Bebek','🐤']];const o=three(B),a=mix(o)[0];
+quiz(`Jobalo, mana anaknya ${a[2]}?`,a[0],o.map(x=>({h:`<small>${x[3]}🍼</small>`,v:x[1]})),a[1],g5)}
+function stars(){page('Bintang Jobalo');box('','<h1>⭐ '+S.stars+'</h1>');box('',`<p style="font-size:48px">${'⭐'.repeat(Math.min(S.stars,100))}</p>`);say(`Jobalo punya ${S.stars} bintang. Jobalo hebat!`)}
+function settings(){page('Pendamping Orang Tua');const r=box('row');r.append(btn(S.on?'🔊 Suara aktif':'🔇 Suara mati',()=>{S.on=!S.on;save();settings()}));
+box('','<p>Volume</p>');const v=document.createElement('input');v.type='range';v.min=0;v.max=1;v.step=.1;v.value=S.vol;v.oninput=()=>{S.vol=+v.value;save()};v.onchange=()=>say('Halo Jobalo');app.append(v);
+let sure=false;box('row').append(btn('Hapus bintang',b=>{if(!sure){sure=true;b.textContent='Tekan lagi untuk menghapus';return}S.stars=0;save();settings()}));
+box('','<p style="font-size:20px">Tips: aktifkan Akses Terpandu di Pengaturan › Aksesibilitas agar anak tidak keluar dari aplikasi.</p>')}
+home();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
